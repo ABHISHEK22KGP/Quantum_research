@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1D Infinite Well Solver</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .section {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        input, button {
+            padding: 8px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            display: block;
+        }
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        pre {
+            background: #eee;
+            padding: 10px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        canvas {
+            margin-top: 20px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <h1>🔬 1D Infinite Potential Well</h1>
+
+    <div class="section">
+        <h2>📘 Analytical Solution</h2>
+
+        <div>
+            <h3>➡️ Energy & Wavefunction Generator</h3>
+
+            <label for="mass">Enter mass (kg):</label>
+            <input type="number" step="any" id="mass" value="1" />
+
+            <label for="length">Enter well length L (meters):</label>
+            <input type="number" step="any" id="length" value="1.0" />
+
+            <label for="nValue">Enter quantum number n:</label>
+            <input type="number" id="nValue" min="1" value="1" />
+
+            <button onclick="generateAnalytical()">Generate</button>
+
+            <div id="output"></div>
+            <canvas id="waveChart" width="600" height="300"></canvas>
+        </div>
+
+        <div>
+            <h3>📌 General Formulas</h3>
+            <p>The energy levels for a particle in a 1D infinite potential well are given by:</p>
+            <pre>
+Eₙ = (n²h²) / (8mL²), where n = 1, 2, 3, ...
+            </pre>
+
+            <p>The normalized wavefunctions are:</p>
+            <pre>
+ψₙ(x) = √(2/L) × sin(nπx / L),  where 0 &lt; x &lt; L
+            </pre>
+        </div>
+    </div>
+
+    <script>
+    let chart; // global chart instance
+
+    function generateAnalytical() {
+        const n = parseInt(document.getElementById("nValue").value);
+        const L = parseFloat(document.getElementById("length").value);
+        const m = parseFloat(document.getElementById("mass").value);
+
+        const h = 6.626e-34;
+        const pi = Math.PI;
+
+        if (isNaN(n) || isNaN(L) || isNaN(m) || n <= 0 || L <= 0 || m <= 0) {
+            document.getElementById("output").innerHTML = "<p style='color:red;'>Please enter valid positive numbers for mass, length, and n.</p>";
+            return;
+        }
+
+        let result = `<h4>🔢 Results for n = 1 to ${n}</h4><pre>
+Input:
+    Mass m = ${m} kg
+    Length L = ${L} m
+
+Output:
+    Energy Levels:
+`;
+
+        for (let i = 1; i <= n; i++) {
+            const energy = (i * i * h * h) / (8 * m * L * L); // Joules
+            result += `    E${i} ≈ ${energy.toExponential(4)} J \n`;
+        }
+
+        ;
+
+        document.getElementById("output").innerHTML = result;
+
+        // Generate wavefunction data for selected n
+        const x_vals = [];
+        const y_vals = [];
+        const steps = 200;
+        for (let i = 0; i <= steps; i++) {
+            const x = (i / steps) * L;
+            const psi = Math.sqrt(2 / L) * Math.sin(n * pi * x / L);
+            x_vals.push(x.toFixed(4));
+            y_vals.push(psi);
+        }
+
+        // Destroy existing chart if exists
+        if (chart) {
+            chart.destroy();
+        }
+
+        const ctx = document.getElementById('waveChart').getContext('2d');
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: x_vals,
+                datasets: [{
+                    label: `ψₙ(x) for n=${n}`,
+                    data: y_vals,
+                    borderColor: 'blue',
+                    borderWidth: 1.5,
+                    fill: false,
+                    tension: 0.2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: true }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'x (meters)' }
+                    },
+                    y: {
+                        title: { display: true, text: 'ψₙ(x)' }
+                    }
+                }
+            }
+        });
+    }
+    </script>
+
+</body>
+</html>
